@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter & Validator</title>
+    <meta name="description" content="A professional, client-side JSON Formatter and Validator tool.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/json5@2/dist/index.min.js"></script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'/></svg>">
+    <style>
+        body { background-color: #111827; color: #f3f4f6; }
+        .error-highlight { border-color: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex items-center justify-center font-sans mt-0 mb-0">
+    <!-- Unified Header -->
+    <header class="w-full bg-gray-900 border-b border-gray-800 shadow-sm py-3 px-4 md:px-6 flex justify-between items-center fixed top-0 left-0 right-0 z-50">
+        <div class="flex items-center gap-3 md:gap-4">
+            <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400 flex-shrink-0">
+                <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg md:text-2xl font-bold text-gray-100 tracking-tight">JSON Formatter & Validator</h1>
+                <p class="text-[9px] md:text-xs text-blue-400 uppercase tracking-widest font-bold mt-0.5">Format • Validate • Secure</p>
+            </div>
+        </div>
+        <a href="https://buymeacoffee.com/nadinadamsana" target="_blank" class="flex items-center justify-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-[#FFDD00] text-gray-900 font-bold text-xs md:text-sm rounded-lg shadow hover:bg-[#FFEA00] transition active:scale-95 flex-shrink-0">
+            ☕ <span class="hidden sm:inline">Buy me a coffee</span>
+        </a>
+    </header>
+
+    <div class="max-w-6xl w-full mx-auto flex flex-col min-h-screen pt-24 md:pt-28 pb-8">
+        
+        <div class="mb-6 w-full flex justify-center">
+            <!-- Top Ad Slot -->
+            <div class="bg-gray-800 border border-gray-700 text-gray-500 w-full max-w-[728px] h-[90px] flex items-center justify-center rounded uppercase text-sm font-semibold tracking-wider overflow-hidden">
+                Advertisement
+            </div>
+        </div>
+        <div class="flex-grow flex flex-col md:flex-row gap-6">
+            <div class="flex-1 flex flex-col bg-gray-800 rounded-xl rounded-b-xl overflow-hidden border border-gray-700 shadow-2xl">
+                <div class="bg-gray-900 border-b border-gray-700 p-3 px-4 flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-300">Input JSON</span>
+                    <div class="flex gap-2">
+                        <button id="clearBtn" class="px-3 py-1 text-xs font-medium bg-red-900/40 text-red-400 hover:bg-red-800/60 rounded border border-red-800/50 transition-colors">Clear</button>
+                    </div>
+                </div>
+                <textarea id="jsonInput" class="w-full flex-grow p-4 bg-gray-800 text-gray-200 focus:outline-none focus:ring-inset focus:ring-1 focus:ring-blue-500 font-mono text-sm resize-none" placeholder="Paste your raw JSON here..."></textarea>
+            </div>
+            
+            <div class="flex flex-col gap-3 justify-center md:px-2">
+                <button id="formatBtn" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg shadow-lg hover:shadow-blue-500/25 transition-all outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-gray-900">Format</button>
+                <button id="validateBtn" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-lg hover:shadow-indigo-500/25 transition-all outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-gray-900">Validate</button>
+            </div>
+
+            <div class="flex-1 flex flex-col bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-2xl relative">
+                <div class="bg-gray-900 border-b border-gray-700 p-3 px-4 flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-300">Formatted Output</span>
+                    <button id="copyBtn" class="px-3 py-1 text-xs font-medium bg-gray-700 text-gray-200 hover:bg-gray-600 rounded border border-gray-600 transition-colors">Copy to Clipboard</button>
+                </div>
+                <div id="outputContainer" class="flex-grow relative">
+                    <textarea id="jsonOutput" class="absolute inset-0 w-full h-full p-4 bg-gray-800 text-green-400 focus:outline-none font-mono text-sm resize-none" readonly placeholder="Output will appear here..."></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div id="statusMessage" class="mt-4 p-3 rounded-lg text-sm hidden font-medium transition-all"></div>
+        
+        <div class="mt-8 mb-4 w-full flex justify-center mt-auto">
+            <!-- Bottom Ad Slot -->
+            <div class="bg-gray-800 border border-gray-700 text-gray-400 w-full max-w-[728px] h-[90px] flex items-center justify-center rounded uppercase text-sm font-semibold tracking-wider overflow-hidden">
+                Advertisement
+            </div>
+        </div>
+
+        <footer class="mt-4 text-center border-t border-gray-800 pt-6">
+            <p class="text-gray-500 text-xs md:text-sm">Developed by <a href="https://nadinadamsana.com.lk" class="text-blue-400 hover:text-blue-300 font-semibold" target="_blank">Nadina Damsana</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const jsonInput = document.getElementById('jsonInput');
+        const jsonOutput = document.getElementById('jsonOutput');
+        const formatBtn = document.getElementById('formatBtn');
+        const validateBtn = document.getElementById('validateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        function showMessage(msg, isError = false) {
+            statusMessage.textContent = msg;
+            statusMessage.style.display = 'block';
+            statusMessage.className = `mt-4 p-3 rounded-lg text-sm font-medium transition-all ${isError ? 'bg-red-900/30 text-red-400 border border-red-800' : 'bg-green-900/30 text-green-400 border border-green-800'}`;
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function parseJSON() {
+            let val = jsonInput.value.trim();
+            if (!val) return null;
+            
+            try {
+                return JSON5.parse(val);
+            } catch (err1) {
+                try {
+                    // Heuristic 1: Auto-fix missing commas between properties or objects
+                    // e.g. "key": "value" "nextKey": 2 -> "key": "value", "nextKey": 2
+                    let fixed = val.replace(/([}\]]|"(?!\s*:)|[0-9]|true|false|null)\s+(?=["{[])/g, '$1, ');
+                    
+                    // Heuristic 2: If it looks like multiple comma-separated objects floating outside an array
+                    if (!fixed.startsWith('[') && fixed.trim().startsWith('{') && fixed.includes('},')) {
+                        fixed = `[${fixed}]`;
+                    }
+
+                    return JSON5.parse(fixed);
+                } catch (err2) {
+                    try {
+                        // Heuristic 3: Handle stringified JSON with literal backslashes 
+                        // e.g. "{\"id\": 1}"
+                        let unescaped = val.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+                        if (unescaped.startsWith('"') && unescaped.endsWith('"')) {
+                            unescaped = unescaped.substring(1, unescaped.length - 1);
+                        }
+                        return JSON5.parse(unescaped);
+                    } catch (err3) {
+                        return err1; // Always return the original, accurate error for the user
+                    }
+                }
+            }
+        }
+
+        formatBtn.addEventListener('click', () => {
+            if (!jsonInput.value.trim()) {
+                showMessage("Please input JSON first.", true);
+                return;
+            }
+            jsonInput.classList.remove('error-highlight');
+            const result = parseJSON();
+            if (result instanceof Error) {
+                jsonInput.classList.add('error-highlight');
+                showMessage(`Invalid JSON: ${result.message}`, true);
+                jsonOutput.value = '';
+                jsonOutput.classList.remove('text-green-400');
+                jsonOutput.classList.add('text-red-400');
+            } else {
+                jsonOutput.value = JSON.stringify(result, null, 4);
+                jsonOutput.classList.add('text-green-400');
+                jsonOutput.classList.remove('text-red-400');
+                showMessage("JSON formatted successfully!");
+            }
+        });
+
+        validateBtn.addEventListener('click', () => {
+            if (!jsonInput.value.trim()) {
+                showMessage("Please input JSON first.", true);
+                return;
+            }
+            jsonInput.classList.remove('error-highlight');
+            const result = parseJSON();
+            if (result instanceof Error) {
+                jsonInput.classList.add('error-highlight');
+                showMessage(`Syntax Error: ${result.message}`, true);
+            } else {
+                showMessage("Valid JSON structure!", false);
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (!jsonOutput.value) return;
+            navigator.clipboard.writeText(jsonOutput.value).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('bg-green-700', 'border-green-600', 'text-white');
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('bg-green-700', 'border-green-600', 'text-white');
+                }, 2000);
+            });
+        });
+
+        clearBtn.addEventListener('click', () => {
+            jsonInput.value = '';
+            jsonOutput.value = '';
+            jsonInput.classList.remove('error-highlight');
+            statusMessage.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
